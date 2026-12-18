@@ -1,0 +1,58 @@
+INSERT INTO games (slug, title, genre, description, artwork, featured) VALUES
+    ('midnight-overdrive', 'Midnight Overdrive', 'Racing', 'Chase the last pink light through rain-soaked expressways. Every run opens a new route across the city.', '/art/midnight-overdrive.webp', true),
+    ('orbit-of-silence', 'Orbit of Silence', 'Exploration', 'Follow a broken signal across the moons of a lavender gas giant.', '/art/orbit-of-silence.webp', false),
+    ('ember-passage', 'Ember Passage', 'Adventure', 'Cross a sandstone sea where the wind redraws your route each dawn.', '/art/ember-passage.webp', false),
+    ('below-the-blue', 'Below the Blue', 'Simulation', 'Bring a flooded deep-sea research station back to life.', '/art/below-the-blue.webp', false),
+    ('crimson-canopy', 'Crimson Canopy', 'Action', 'Trace a vanished courier through a red maple forest and its mountain shrines.', '/art/crimson-canopy.webp', false),
+    ('vector-rush', 'Vector Rush', 'Racing', 'Lean into impossible turns on a solar-powered hoverbike circuit.', '/art/vector-rush.webp', false),
+    ('skyglass-garden', 'Skyglass Garden', 'Cozy sim', 'Grow a botanical sanctuary on an island drifting above the clouds.', '/art/skyglass-garden.webp', false),
+    ('northbound-signal', 'Northbound Signal', 'Survival', 'Drive a tracked rover to the last weather beacon before winter closes in.', '/art/northbound-signal.webp', false),
+    ('amethyst-choir', 'Amethyst Choir', 'Puzzle', 'Tune an ancient crystal organ to open the halls of a silent cathedral.', '/art/amethyst-choir.webp', false),
+    ('iron-hollow', 'Iron Hollow', 'Strategy', 'Guide a salvage crew through the abandoned machinery of a canyon mine.', '/art/iron-hollow.webp', false),
+    ('the-last-lookout', 'The Last Lookout', 'Mystery', 'Decode midnight radio calls from an isolated forest watchtower.', '/art/the-last-lookout.webp', false),
+    ('astral-freight', 'Astral Freight', 'Management', 'Chart rail routes between orbital stations and keep a stellar freight line running.', '/art/astral-freight.webp', false);
+
+UPDATE games SET banner = '/art/midnight-overdrive-wide.webp' WHERE slug = 'midnight-overdrive';
+
+INSERT INTO sellers (slug, name) VALUES
+    ('lunar-locker', 'Lunar Locker'),
+    ('pixel-port', 'Pixel Port'),
+    ('violet-vault', 'Violet Vault');
+
+INSERT INTO offers (game_slug, seller_slug, platform, region, price_cents) VALUES
+    ('midnight-overdrive', 'lunar-locker', 'Steam', 'Global', 1499),
+    ('midnight-overdrive', 'pixel-port', 'Steam', 'Europe', 1649),
+    ('midnight-overdrive', 'violet-vault', 'Xbox', 'Global', 1799),
+    ('orbit-of-silence', 'pixel-port', 'Steam', 'Global', 1899),
+    ('orbit-of-silence', 'violet-vault', 'Steam', 'Europe', 2049),
+    ('orbit-of-silence', 'lunar-locker', 'PlayStation', 'Global', 2199),
+    ('ember-passage', 'violet-vault', 'Steam', 'Global', 999),
+    ('ember-passage', 'lunar-locker', 'Steam', 'Europe', 1149),
+    ('ember-passage', 'pixel-port', 'Xbox', 'Global', 1299),
+    ('below-the-blue', 'lunar-locker', 'Steam', 'Global', 1299),
+    ('below-the-blue', 'pixel-port', 'Steam', 'Europe', 1449),
+    ('below-the-blue', 'violet-vault', 'PlayStation', 'Global', 1599),
+    ('crimson-canopy', 'pixel-port', 'Steam', 'Global', 1999),
+    ('crimson-canopy', 'violet-vault', 'Steam', 'Europe', 2149),
+    ('crimson-canopy', 'lunar-locker', 'Xbox', 'Global', 2299),
+    ('vector-rush', 'violet-vault', 'Steam', 'Global', 1199),
+    ('vector-rush', 'lunar-locker', 'Steam', 'Europe', 1349),
+    ('vector-rush', 'pixel-port', 'PlayStation', 'Global', 1499),
+    ('skyglass-garden', 'lunar-locker', 'Steam', 'Global', 899),
+    ('skyglass-garden', 'pixel-port', 'Steam', 'Europe', 1049),
+    ('skyglass-garden', 'violet-vault', 'Xbox', 'Global', 1199),
+    ('northbound-signal', 'pixel-port', 'Steam', 'Global', 1599),
+    ('northbound-signal', 'violet-vault', 'Steam', 'Europe', 1749),
+    ('northbound-signal', 'lunar-locker', 'PlayStation', 'Global', 1899),
+    ('amethyst-choir', 'violet-vault', 'Steam', 'Global', 1099),
+    ('amethyst-choir', 'lunar-locker', 'Steam', 'Europe', 1249),
+    ('amethyst-choir', 'pixel-port', 'Xbox', 'Global', 1399),
+    ('iron-hollow', 'lunar-locker', 'Steam', 'Global', 1399),
+    ('iron-hollow', 'pixel-port', 'Steam', 'Europe', 1549),
+    ('iron-hollow', 'violet-vault', 'PlayStation', 'Global', 1699),
+    ('the-last-lookout', 'pixel-port', 'Steam', 'Global', 799),
+    ('the-last-lookout', 'violet-vault', 'Steam', 'Europe', 949),
+    ('the-last-lookout', 'lunar-locker', 'Xbox', 'Global', 1099),
+    ('astral-freight', 'violet-vault', 'Steam', 'Global', 1699),
+    ('astral-freight', 'lunar-locker', 'Steam', 'Europe', 1849),
+    ('astral-freight', 'pixel-port', 'PlayStation', 'Global', 1999);

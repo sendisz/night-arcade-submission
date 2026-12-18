@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: night-arcade
+    runtime: go
+    plan: free
+    buildCommand: npm --prefix web ci --include=dev && npm --prefix web run build && go build -o bin/night-arcade ./server
+    startCommand: ./bin/night-arcade
+    healthCheckPath: /api/health
+    envVars:
+      - key: BIND_HOST
+        value: "0.0.0.0"
+      - key: NODE_VERSION
+        value: "24.14.0"
+      - key: DATABASE_URL
+        sync: false
