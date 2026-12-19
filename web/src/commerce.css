@@ -1,4 +1,5 @@
 .cart-link { display:inline-flex; align-items:center; gap:6px; border:1px solid #b38add; border-radius:8px; padding:5px 9px; font-size:.88rem; font-weight:650 }
+.cart-link[aria-current=page] { background:#341759; color:#fff; border-color:var(--lime); text-decoration:none }
 .badge { display:grid; place-items:center; min-width:22px; height:22px; padding-inline:4px; background:#482374; color:#fff; border-radius:12px; font-size:.76rem; font-variant-numeric:tabular-nums }
 .badge.filled { background:var(--lime); color:#243015 }
 .account-link { font-size:.92rem; font-weight:650; white-space:nowrap }
@@ -14,7 +15,7 @@
 .receipt-list code { overflow-wrap:anywhere; color:var(--lime); user-select:all }
 .order-row { display:flex; flex-wrap:wrap; align-items:center; gap:16px }
 .order-row b { margin-left:auto; color:var(--lime) }
-.hero .action,.buy { display:inline-block }
+.buy { display:inline-block }
 .shop-page { margin:24px auto 64px }
 .shop-page h1 { font-size:clamp(2rem,4vw,3rem); max-width:none; line-height:1.08; margin:15px 0 22px }
 .back,.summary a,.cart-notice a { text-decoration:underline; text-underline-offset:3px }

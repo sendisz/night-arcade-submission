@@ -72,9 +72,20 @@ func main() {
 	mux.HandleFunc("POST /api/checkout", checkout(database))
 	mux.HandleFunc("GET /api/orders", orderHistory(database))
 	mux.HandleFunc("GET /api/orders/{id}", orderDetail(database))
+	servePage := func(w http.ResponseWriter, r *http.Request, status int) {
+		// Always send the current Vite entry point, even with an older If-Modified-Since.
+		page, err := os.ReadFile("web/dist/index.html")
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(status)
+		w.Write(page)
+	}
 	for _, path := range []string{"/{$}", "/store", "/games/{slug}", "/cart", "/account", "/orders", "/orders/{id}"} {
 		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFile(w, r, "web/dist/index.html")
+			servePage(w, r, http.StatusOK)
 		})
 	}
 	mux.HandleFunc("GET /api/", http.NotFound)
@@ -85,6 +96,11 @@ func main() {
 				http.NotFound(w, r)
 				return
 			}
+			if prefix == "/assets/" {
+				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			} else {
+				w.Header().Set("Cache-Control", "public, no-cache")
+			}
 			static.ServeHTTP(w, r)
 		})
 	}
@@ -93,14 +109,7 @@ func main() {
 			http.NotFound(w, r)
 			return
 		}
-		page, err := os.ReadFile("web/dist/index.html")
-		if err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusNotFound)
-		w.Write(page)
+		servePage(w, r, http.StatusNotFound)
 	})
 
 	port := os.Getenv("PORT")
@@ -113,9 +122,7 @@ func main() {
 	}
 	addr := net.JoinHostPort(host, port)
 	handler := http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/api/session" || strings.HasPrefix(r.URL.Path, "/api/auth/") || strings.HasPrefix(r.URL.Path, "/api/orders") || r.URL.Path == "/api/checkout" || strings.HasPrefix(r.URL.Path, "/orders") {
-			w.Header().Set("Cache-Control", "private, no-store")
-		}
+		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")

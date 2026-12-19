@@ -30,7 +30,7 @@ type game struct {
 }
 
 type catalogOptions struct {
-	slug                                   string
+	slug, genre                            string
 	query, platform, region, sort, section string
 	min, max                               *int
 	limit                                  int
@@ -58,7 +58,14 @@ func priceBound(value string) (*int, error) {
 
 func parseOptions(values url.Values) (catalogOptions, error) {
 	f := catalogOptions{query: strings.TrimSpace(values.Get("q")), platform: values.Get("platform"), region: values.Get("region"), sort: values.Get("sort")}
-	for _, field := range []string{f.query, f.platform, f.region} {
+	f.genre = values.Get("genre")
+	f.section = values.Get("collection")
+	switch f.section {
+	case "", "deals", "recommended":
+	default:
+		return f, errors.New("unknown collection")
+	}
+	for _, field := range []string{f.query, f.platform, f.region, f.genre} {
 		if !utf8.ValidString(field) || strings.ContainsRune(field, 0) || utf8.RuneCountInString(field) > 150 {
 			return f, errors.New("use up to 150 characters in each search or filter field")
 		}
@@ -88,6 +95,8 @@ func readCatalog(ctx context.Context, database *sql.DB, f catalogOptions) ([]gam
 	switch f.section {
 	case "featured":
 		order = "p.position"
+	case "recommended", "promotions":
+		order = "pick.position"
 	case "deals":
 		order = "max(o.original_cents-o.price_cents) DESC"
 	case "arrivals":
@@ -95,12 +104,16 @@ func readCatalog(ctx context.Context, database *sql.DB, f catalogOptions) ([]gam
 	case "legacy":
 		order = "lower(g.title)"
 	}
+	if f.section != "" && f.sort != "" && f.sort != "relevance" {
+		order = sortOrder[f.sort]
+	}
 	query := `SELECT g.slug,g.title,g.genre,g.description,g.artwork,g.banner,g.overview,g.play_mode,
         json_agg(json_build_object('id',o.id,'seller',s.name,'platform',o.platform,
             'region',o.region,'priceCents',o.price_cents,'originalCents',o.original_cents,'stock',o.stock)
             ORDER BY (o.stock>0) DESC,o.price_cents,o.id)
         FROM games g JOIN offers o ON o.game_slug=g.slug JOIN sellers s ON s.slug=o.seller_slug
         LEFT JOIN featured_picks p ON p.game_slug=g.slug
+        LEFT JOIN home_picks pick ON pick.game_slug=g.slug AND pick.kind=$6
         WHERE ($1='' OR strpos(lower(g.title),lower($1))>0 OR
             (length($1)>=3 AND word_similarity(lower($1),lower(g.title))>=0.45))
           AND ($2='' OR o.platform=$2) AND ($3='' OR o.region=$3)
@@ -110,9 +123,11 @@ func readCatalog(ctx context.Context, database *sql.DB, f catalogOptions) ([]gam
           AND ($6!='deals' OR (o.original_cents > o.price_cents AND o.stock>0))
           AND ($6!='legacy' OR g.featured)
           AND ($8='' OR g.slug=$8)
-        GROUP BY g.slug,p.position
+          AND ($9='' OR g.genre=$9)
+          AND ($6 NOT IN ('promotions','recommended') OR pick.position IS NOT NULL)
+        GROUP BY g.slug,p.position,pick.position
         ORDER BY ` + order + `, lower(g.title),g.slug LIMIT nullif($7::integer,0)`
-	rows, err := database.QueryContext(ctx, query, f.query, f.platform, f.region, f.min, f.max, f.section, f.limit, f.slug)
+	rows, err := database.QueryContext(ctx, query, f.query, f.platform, f.region, f.min, f.max, f.section, f.limit, f.slug, f.genre)
 	if err != nil {
 		return nil, err
 	}
@@ -187,11 +202,17 @@ func storefront(db *sql.DB) http.HandlerFunc {
 			data, err = homepage(ctx, db)
 		case "/api/filters":
 			var options struct {
-				Platforms []string `json:"platforms"`
-				Regions   []string `json:"regions"`
+				Platforms []string        `json:"platforms"`
+				Regions   []string        `json:"regions"`
+				Genres    json.RawMessage `json:"genres"`
 			}
 			err = db.QueryRowContext(ctx, `SELECT ARRAY(SELECT DISTINCT platform FROM offers ORDER BY platform),
-                ARRAY(SELECT DISTINCT region FROM offers ORDER BY region)`).Scan(pq.Array(&options.Platforms), pq.Array(&options.Regions))
+                ARRAY(SELECT DISTINCT region FROM offers ORDER BY region),
+                (SELECT coalesce(json_agg(category ORDER BY name),'[]')
+                 FROM (SELECT DISTINCT ON (genre) genre AS name, artwork FROM games
+                       WHERE EXISTS (SELECT 1 FROM offers WHERE game_slug=games.slug)
+                       ORDER BY genre, added_at DESC, slug) category)`).
+				Scan(pq.Array(&options.Platforms), pq.Array(&options.Regions), &options.Genres)
 			data = options
 		case "/api/featured":
 			data, err = readCatalog(ctx, db, catalogOptions{section: "legacy"})

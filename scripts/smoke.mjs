@@ -8,11 +8,17 @@ async function get(path) {
 }
 
 assert.equal((await (await get('/api/health')).json()).status, 'ok')
-assert.match(await (await get('/')).text(), /Night Arcade/)
+const home = await get('/')
+assert.match(home.headers.get('cache-control') || '', /no-store/)
+const html = await home.text()
+assert.match(html, /Night Arcade/)
+for (const [, path] of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
+  assert.match((await get(path)).headers.get('cache-control') || '', /immutable/)
+}
 const games = await (await get('/api/games')).json()
 const featured = await (await get('/api/featured')).json()
-assert.equal(games.length, 12)
-assert.equal(new Set(games.map(game => game.slug)).size, 12)
+assert.equal(games.length, 24)
+assert.equal(new Set(games.map(game => game.slug)).size, 24)
 assert.equal(featured.length, 1)
 assert.ok(games.some(game => game.slug === featured[0].slug))
 await get(featured[0].banner)
@@ -32,20 +38,30 @@ for (const game of games) {
   }
 }
 assert.equal(sellers.size, 3)
-assert.equal(ids.size, 36)
+assert.equal(ids.size, 72)
 assert.equal((await fetch(new URL('/api/missing', base))).status, 404)
-console.log('PASS: database health, built frontend, featured game, all artwork, 12 games, 3 sellers, 36 ordered offers, API 404.')
+console.log('PASS: database health, cache headers, artwork, 24 games, 3 sellers, 72 ordered offers, API 404.')
 
 const json = async path => (await get(path)).json()
 assert.match(await (await get('/store?q=orbit')).text(), /Night Arcade/)
 const sections = await json('/api/home')
-assert.deepEqual(sections.map(s => s.kind), ['featured', 'deals', 'arrivals'])
+assert.deepEqual(sections.map(s => s.kind), ['featured', 'promotions', 'recommended', 'deals', 'arrivals'])
 for (const section of sections) assert.ok(section.title && section.games.length > 1)
-assert.ok(sections[1].games.every(g => g.offers[0].originalCents > g.offers[0].priceCents))
-assert.equal(sections[2].games[0].slug, 'astral-freight')
+for (const game of sections[0].games) {
+  assert.ok(game.banner && game.banner !== game.artwork)
+  await get(game.banner)
+}
+for (const section of sections.filter(s => ['recommended','deals'].includes(s.kind))) {
+  const all = await json('/api/games?collection=' + section.kind)
+  assert.deepEqual(all.slice(0, section.games.length), section.games)
+}
+assert.ok(sections.find(s => s.kind === 'deals').games.every(g => g.offers[0].originalCents > g.offers[0].priceCents))
 const facets = await json('/api/filters')
 assert.deepEqual(facets.platforms, ['PlayStation', 'Steam', 'Xbox'])
 assert.deepEqual(facets.regions, ['Europe', 'Global'])
+assert.deepEqual(facets.genres.map(g => g.name), [...new Set(games.map(g => g.genre))].sort())
+const cozy = await json('/api/games?genre=Cozy%20sim&platform=Xbox')
+assert.ok(cozy.length && cozy.every(game => game.genre === 'Cozy sim' && game.offers.every(o => o.platform === 'Xbox')))
 for (const term of ['Midnight Overdrive', 'overdr', 'midnigt', 'midnight overdrvie']) {
   const found = await json('/api/games?q=' + encodeURIComponent(term))
   assert.equal(found[0]?.slug, 'midnight-overdrive', term)
@@ -61,10 +77,11 @@ const asc = priced(await json('/api/games?sort=price-asc'))
 assert.deepEqual(asc, [...asc].sort((a,b) => a-b))
 const titles = (await json('/api/games?sort=title')).map(g => g.title)
 assert.deepEqual(titles, [...titles].sort())
-assert.deepEqual((await json('/api/games?sort=newest')).slice(0,4).map(g => g.slug), sections[2].games.map(g => g.slug))
+const arrivals = sections.find(s => s.kind === 'arrivals').games
+assert.deepEqual((await json('/api/games?sort=newest')).slice(0,arrivals.length), arrivals)
 assert.deepEqual(await json('/api/games?platform=Xbox&region=Europe'), [])
 assert.deepEqual(await json('/api/games?q=zzzzzz'), [])
-for (const invalid of ['min=201&max=200','max=-1','sort=zzz','min=foo','q='+'a'.repeat(151)]) {
+for (const invalid of ['collection=invalid','min=201&max=200','max=-1','sort=zzz','min=foo','q='+'a'.repeat(151)]) {
   assert.equal((await fetch(new URL('/api/games?' + invalid,base))).status,400)
 }
 console.log('PASS: backend homepage sections, deep link, search ranking, typos, partial titles, price bounds, platform, region, four sort modes, empty results and invalid parameters.')

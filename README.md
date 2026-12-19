@@ -1,6 +1,6 @@
 # Night Arcade
 
-Night Arcade is a game-key marketplace for the Eneba internship assignment. Browse 12 fictional games, compare offers from three sellers, and buy a demo key. The storefront uses original artwork, a bright purple palette, and lime accents across desktop and mobile.
+Night Arcade is a game-key marketplace for the Eneba internship assignment. Browse 24 fictional games, compare offers from three sellers, and buy a demo key. The storefront uses original artwork, a bright purple palette, and lime accents across desktop and mobile.
 
 [Live demo](https://night-arcade-x0te.onrender.com) · [Full AI conversation](AI-CONVERSATION.md)
 
@@ -32,7 +32,7 @@ Use Node.js 24 with npm, Go 1.26 or newer, and PostgreSQL 17 with `pg_trgm` avai
    go run ./server
    ```
 
-   Go applies pending SQL migrations and seeds the 12 games, three sellers, and 36 offers on first startup. Check database readiness at [localhost:8080/api/health](http://localhost:8080/api/health).
+   Go applies pending SQL migrations and seeds 24 games, three sellers, and 72 offers on first startup. Check database readiness at [localhost:8080/api/health](http://localhost:8080/api/health).
 
 3. Start the frontend in a second terminal.
 
@@ -56,13 +56,13 @@ React and TypeScript render the storefront. Vite builds static assets into `web/
 
 | Area | How it works |
 | --- | --- |
-| Homepage | `GET /api/home` reads section titles, order, and limits from PostgreSQL. Separate queries select featured picks, discounted offers, and new arrivals. |
+| Homepage | `GET /api/home` reads section titles, order, and limits from PostgreSQL. The database supplies featured games, promotions, curated recommendations, discounts, and new arrivals. `GET /api/filters` provides platform links and illustrated genre categories. |
 | Catalog and search | `GET /api/games` applies filters to individual seller offers. Price sorting uses the lowest matching in-stock price. Exact and partial title matches rank first, with `pg_trgm` word similarity for queries of at least three characters. Prices in page URLs use euros. The API uses integer cents. |
 | Products and cart | A game has multiple offers, each with its own seller, platform, region, price, and stock. The browser saves offer IDs, quantities, and last-seen prices. `POST /api/cart/quote` checks them against current inventory before displaying the total. |
 | Authentication | Passwords use bcrypt. The browser receives a seven-day HttpOnly, SameSite=Lax session cookie. PostgreSQL stores the token digest and expiry. Logout revokes the session. Order and key queries are scoped to the signed-in account. |
 | Checkout | `POST /api/checkout` locks the selected offers in ID order, rechecks prices and stock, and commits the inventory deduction, receipt, and unique keys in one transaction. A unique checkout attempt ID per account makes retries return the original order. Receipts retain the price and seller details at purchase. |
 
-The implementation is divided into [React screens](web/src), [Go handlers and queries](server), and [numbered SQL migrations](db/migrations). Go embeds the migrations and serializes startup with a PostgreSQL advisory lock. The [Render Blueprint](render.yaml) records the free service’s build command, port binding, and health check.
+The implementation is divided into [React screens](web/src), [Go handlers and queries](server), and [numbered SQL migrations](db/migrations). Go embeds the migrations and serializes startup with a PostgreSQL advisory lock. Go sends fresh HTML and API responses on each request. Browsers revalidate artwork and can keep fingerprinted Vite files for a year. The [Render Blueprint](render.yaml) records the free service’s build command, port binding, and health check.
 
 ## Run the tests
 

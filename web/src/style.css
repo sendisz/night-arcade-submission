@@ -1,74 +1,54 @@
 :root {
   color-scheme: dark;
-  --bg: #201239;
-  --surface: #342054;
-  --raised: #442869;
+  --bg: #241344;
+  --surface: #39215f;
+  --raised: #4a2d79;
   --ink: #faf6ff;
   --lime: #d3fb64;
   --muted: #d3c3e5;
-  --edge: #684787;
+  --edge: #654993;
   --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  font: 16px/1.5 system-ui, sans-serif;
+  font: 16px/1.5 'DM Sans Variable', system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
 }
 * { box-sizing: border-box }
 body { margin: 0 }
+#root { display:flex; flex-direction:column; min-height:100vh }
+main { flex:1 }
 a { color: inherit; text-decoration: none }
 button, input { font: inherit }
 button { cursor: pointer }
 :focus-visible { outline: 3px solid var(--lime); outline-offset: 4px }
 .wrap { width: min(1240px, 91%); margin: 0 auto }
 header { border-bottom: 1px solid var(--edge); background: linear-gradient(105deg,#561dab,#6a28bb 60%,#492083) }
-nav, .brand, .title-line, .catalog-head, .search, .price { display: flex; align-items: center }
-nav { min-height: 66px; gap: clamp(12px,2vw,28px); padding-block: 8px }
+header nav, .brand, .title-line, .catalog-head, .search { display: flex; align-items: center }
+header nav { min-height: 66px; gap: clamp(12px,2vw,28px); padding-block: 8px }
 .brand { gap: 13px; font: italic 700 1.75rem/1 var(--display); text-transform: uppercase; letter-spacing: -.025em }
 .mark { display: flex; align-items: center; gap: 3px; transform: skew(-18deg) }
 .mark i { width: 7px; height: 24px; background: var(--lime) }
 .mark i:nth-child(2) { height: 15px }
 .navlink { font-size: .9rem; font-weight: 650 }
 nav a { white-space:nowrap }
-nav [aria-current=page] { color:var(--lime); text-decoration:underline; text-underline-offset:6px }
+nav a:not(.cart-link)[aria-current=page] { color:var(--lime); text-decoration:underline; text-underline-offset:6px }
 nav a:hover,.back:hover { color:var(--lime) }
 .skip { position: absolute; z-index: 4; left: 12px; top: -80px; padding: 8px; background: var(--bg) }
 .skip:focus { top: 10px }
-.hero { position: relative; isolation: isolate; overflow: hidden; margin-top: 24px; border-radius: 12px; border: 1px solid var(--edge); background: #28182d }
-.hero-art, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
-.hero-art { object-fit: cover; object-position: 64% center }
-.hero::after { content: ''; background: linear-gradient(90deg, #17101eea 4%, #1b1024be 29%, transparent 68%) }
-.hero-copy { padding: clamp(28px,4.5vw,62px); max-width: 540px }
-.kicker, .card small { text-transform: uppercase; letter-spacing: .12em; font-weight: 750; font-size: .72rem }
-.chip { display: inline-block; background: var(--lime); color: #242a15; padding: 3px 9px; border-radius: 2px }
 h1, h2, h3, p { margin: 0 }
 h1, h2 { font-weight: 750; text-wrap: balance }
 h1 { font-size: clamp(2.35rem,4.2vw,3.8rem); line-height: 1.04; letter-spacing: -.03em; margin: 20px 0 16px }
-.hero p { max-width: 38ch; color: #e6deea }
 .action, .notice button { border: 0; background: var(--lime); color: #17191b; border-radius: 6px; padding: 11px 16px; font-weight: 750 }
-.action { margin-top: 22px }
-.action span { font-size: .84em; margin-left: 9px; padding-left: 12px; border-left: 1px solid #728735 }
 .action:hover { background: #e4ff99 }
 #catalog { margin: 34px 0 64px; scroll-margin-top: 14px }
 .catalog-head { justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px }
 .title-line { gap: 13px; align-items: baseline }
-h2 { font-size: clamp(1.45rem,2.4vw,2rem); line-height: 1.15; letter-spacing: -.02em }
-.count, .price span { color: var(--muted); font-size: .875rem }
+h2 { font-size: clamp(1.3rem,2.2vw,1.7rem); line-height: 1.15; letter-spacing: -.02em }
+.count { color: var(--muted); font-size: .875rem }
 .search { background: #f7f1ff; color: #28133e; border: 1px solid #fff; padding-left: 14px; border-radius: 8px }
 .search input { background: none; color: inherit; border: none; flex: 1; min-width: 0; outline: 0 }
 .search:focus-within { outline: 2px solid var(--lime) }
 .lens { width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 100%; position: relative }
 .lens::after { content: ''; position: absolute; width: 6px; height: 2px; background: currentColor; bottom: -2px; right: -4px; transform: rotate(45deg) }
-.grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px }
-.card { display: flex; flex-direction: column; border: 1px solid var(--edge); border-radius: 9px; overflow: hidden; background: var(--surface); padding: 0; color: inherit; text-align: left }
-.card:hover { border-color: #c99bf4; background: var(--raised) }
-.card-art { position: relative }
-.discount { position: absolute; bottom: 8px; left: 8px; background: var(--lime); color: #202615; font-weight: 750; font-size: .78rem; padding: 2px 7px; border-radius: 4px }
-.card-format { color: var(--muted); font-size: .82rem; margin-bottom: 14px }
-.card img { display: block; width: 100%; height: auto; aspect-ratio: 1.35; object-fit: cover }
-.card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; width: 100% }
-.card small { color: #dfbfff }
-.card h3 { font-size: 1.18rem; line-height: 1.25; margin: 4px 0 }
-.price { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--edge); gap: 6px; align-items: baseline; flex-wrap:wrap }
-.price strong { font-size: 1.18rem; font-variant-numeric: tabular-nums }
 .notice { margin:20px 0; padding:20px; border:1px solid var(--edge); border-radius:8px; background:var(--surface) }
 .notice p { margin-bottom:12px }
 .notice a { margin-left:8px; text-decoration:underline }
@@ -76,16 +56,9 @@ h2 { font-size: clamp(1.45rem,2.4vw,2rem); line-height: 1.15; letter-spacing: -.
 .loading::before { content:''; width:15px; height:15px; flex:none; border:2px solid var(--edge); border-top-color:var(--lime); border-radius:50%; animation:spin .9s linear infinite }
 @keyframes spin { to {transform:rotate(360deg)} }
 @media(prefers-reduced-motion:reduce){.loading::before{animation:none}}
-.shelf { margin: 36px 0 46px }
-.shelf h2 { margin-bottom: 16px }
 nav .search { flex: 1; margin-inline: clamp(0px,1vw,18px) }
 .search input::placeholder { color: #665374 }
 .search button { display: grid; place-items: center; width: 44px; height: 42px; border: 0; background: transparent; color: #512787 }
-.price del { margin-left: 4px; color: var(--muted); font-size: .85rem }
-.pager { position: absolute; right: 12px; bottom: 12px; display: flex; padding-inline: 5px; background: #17111cdb; border-radius: 20px }
-.pager button { border: 0; background: none; padding: 12px 5px }
-.pager i { display: block; width: 16px; height: 4px; border-radius: 4px; background: #888291 }
-.pager [aria-pressed=true] i { width: 24px; background: var(--lime) }
 #catalog h1 { font-size: clamp(2rem,4vw,2.8rem); max-width: none; margin: 0 }
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--edge); border-radius: 8px; margin: 0 0 24px }
 .filters label { flex: 1 1 110px; font-size: .83rem; color: var(--muted) }
@@ -102,22 +75,13 @@ nav .search { flex: 1; margin-inline: clamp(0px,1vw,18px) }
   nav .search{min-width:100px; flex:1}
   nav .search input{width:100%; min-width:0}
 }
-@media(max-width: 850px) { .grid { grid-template-columns: repeat(3,minmax(0,1fr)) } }
 @media(max-width: 600px) {
   .wrap { width: 92% }
-  nav { height: auto; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-block: 10px }
+  header nav { height: auto; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-block: 10px }
   nav .search { flex-basis: 100% }
-  .pager { bottom: 4px; right: 4px }
-  .brand { font-size: 1.7rem }
-  .hero { margin-top: 16px; border-radius: 8px }
-  .hero-copy { padding: 112px 18px 40px }
-  .hero-art { object-position: 72% top; height: 76% }
-  .hero::after { background: linear-gradient(0deg,#241525 12%,#241525c9 47%,transparent 84%) }
+  .brand { font-size: 1.5rem }
   h1 { font-size: clamp(2rem,8vw,3rem) }
-  .hero p { font-size: .9rem }
-  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
   .search { width: 100% }
   .search input { flex: 1; min-width: 0 }
-  .card-body { padding: 10px }
-  .card h3 { font-size: 1rem }
+
 }

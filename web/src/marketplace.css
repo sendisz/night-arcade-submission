@@ -1,0 +1,157 @@
+/* Store navigation and featured promotions */
+.browse-bar, .platforms, .browse-bar a, .shelf-heading, .shelf-heading a, .shelf-heading h2,
+.hero .action, .hero .kicker, .card-format, .promo-price, .genres a {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.browse-bar {
+  gap:clamp(18px,2.4vw,36px);
+  font-size:.91rem;
+  font-weight:650;
+  color:#eee6ff;
+  overflow-x:auto;
+  scrollbar-width:thin;
+}
+.browse-bar a { min-height:54px; white-space:nowrap; padding:2px }
+.platforms { gap:inherit }
+.browse-bar a:focus-visible { outline-offset:-2px }
+.deal-link { color:var(--lime); margin-left:auto }
+.showcase { display:grid; grid-template-columns:minmax(0,2.45fr) minmax(0,1fr); gap:16px }
+.showcase > :only-child { grid-column:1/-1 }
+.hero, .promotions a, .genres a {
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  border-radius:12px;
+  background:var(--surface);
+}
+.hero-art, .promotions img, .genres img, .hero::after, .promotions a::after, .genres a::after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-1;
+}
+.hero { display:flex; align-items:center; min-height:clamp(310px,26vw,366px) }
+.hero-art { object-position:70% center }
+.hero::after { content:''; background:linear-gradient(90deg,#140a2cf5,#1e0e35b8 37%,transparent 80%) }
+.hero-copy { padding:clamp(24px,3vw,42px); max-width:475px }
+.kicker { text-transform:uppercase; letter-spacing:.11em; font-weight:800; font-size:.72rem; color:var(--lime) }
+.hero h1 { font-size:clamp(2.4rem,3.8vw,3.45rem); line-height:.99; margin:12px 0; letter-spacing:-.045em }
+.hero p { max-width:35ch; color:#f2ecff; font-size:.94rem }
+.hero .action { width:fit-content; margin-top:20px; font-size:.92rem }
+.action span { padding-left:10px; border-left:1px solid #79933b }
+.pager { position:absolute; right:16px; bottom:14px; display:flex; padding-inline:5px; background:#150c27bf; border-radius:20px }
+.pager button { border:0; background:none; padding:13px 6px }
+.pager button:focus-visible { outline-offset:0 }
+.pager i { display:block; width:12px; height:5px; border-radius:5px; background:#c5b9da }
+.pager [aria-pressed=true] i { width:26px; background:var(--lime) }
+.promotions { display:grid; gap:16px; grid-auto-rows:1fr }
+.promotions a { display:flex; align-items:center; padding:clamp(16px,1.8vw,26px) }
+.promotions img { left:auto; width:69%; object-position:50% 40% }
+.promotions a::after { content:''; background:linear-gradient(90deg,#381531 28%,#39162ed1 42%,transparent 88%) }
+.promotions a:nth-child(even)::after { background:linear-gradient(90deg,#113a40 28%,#163638c9 46%,transparent 88%) }
+.promotions h2 { font-size:clamp(1.25rem,1.8vw,1.65rem); max-width:10ch; line-height:1.04; margin:5px 0 14px }
+.promotions a:hover h2 { color:var(--lime) }
+.promo-price { font-weight:800; font-size:1.08rem }
+.discount { background:var(--lime); color:#23300c; font-size:.8rem; font-weight:850; padding:2px 7px; border-radius:4px }
+
+/* Product shelves and catalog */
+.shelf { margin:32px 0 42px; scroll-margin-top:24px }
+.shelf-heading { justify-content:space-between; margin-bottom:16px }
+.shelf-heading h2 { gap:10px; letter-spacing:-.035em }
+.shelf-heading h2 svg { color:var(--lime); flex:none }
+.shelf-heading a { flex:none; gap:2px; padding-block:6px; font-size:.88rem; font-weight:700; color:#e7d8ff }
+.shelf-heading a:hover, footer a:hover { color:var(--lime) }
+.grid, .genres { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px }
+.card {
+  display:flex;
+  flex-direction:column;
+  border-radius:10px;
+  overflow:hidden;
+  background:var(--surface);
+  box-shadow:inset 0 0 0 1px #ffffff18;
+}
+.card:hover, .genres a:hover { background:var(--raised); box-shadow:0 0 0 2px #b79ae6 }
+.card-art { position:relative }
+.card-art .discount { position:absolute; left:10px; bottom:10px }
+.card img { display:block; width:100%; height:auto; aspect-ratio:1.07; object-fit:cover }
+.card-body { padding:14px; display:flex; flex-direction:column; flex:1 }
+.card-format { gap:5px; color:var(--muted); font-size:.78rem; font-weight:550 }
+.card h3 { font-size:1.02rem; line-height:1.18; letter-spacing:-.015em; margin:7px 0 12px; min-height:2.36em }
+.price { margin-top:auto; display:grid; grid-template-columns:1fr auto; align-items:center; line-height:1.3 }
+.price span { color:var(--muted); font-size:.8rem; grid-column:1/-1 }
+.price del { margin-left:5px }
+.price strong { font-size:1.32rem; font-weight:800; font-variant-numeric:tabular-nums }
+.price svg { color:var(--lime) }
+.genres a { min-height:94px; justify-content:center; font-weight:750; font-size:1.05rem }
+.genres a::after { content:''; background:linear-gradient(#1a0b3e50,#140627db) }
+.genres span { text-shadow:0 1px 5px #160633 }
+
+/* Shared footer */
+footer { margin-top:24px; background:#180d30; border-top:1px solid #54377b }
+footer .wrap { display:grid; grid-template-columns:2fr 1fr 1fr; gap:32px; padding:40px 0 50px }
+footer .wrap > div { display:flex; flex-direction:column; align-items:flex-start; gap:10px }
+footer h2 { font-size:1rem; margin-bottom:4px }
+footer a:not(.brand), footer p { font-size:.89rem; color:var(--muted) }
+footer a:not(.brand):hover { color:var(--lime) }
+
+@media(max-width:1100px) {
+  .grid, .genres { gap:12px }
+  .card-body { padding:11px }
+  .showcase { grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) }
+}
+@media(max-width:1000px) {
+  .grid, .genres { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .browse-bar { gap:20px }
+  .hero-copy { max-width:365px }
+  .hero p { max-width:29ch }
+  .card img { aspect-ratio:1.4 }
+}
+@media(max-width:880px) {
+  .browse-bar { flex-wrap:wrap; justify-content:space-between; gap:0; padding-block:4px }
+  .platforms { flex-basis:100%; justify-content:space-between; flex-wrap:wrap }
+  .deal-link { margin:0 }
+  .browse-bar a { min-height:40px }
+}
+@media(max-width:800px) {
+  .showcase { grid-template-columns:minmax(0,1fr) }
+  .promotions { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .promotions a { min-height:132px }
+  .hero::after { background:linear-gradient(90deg,#140a2cf5,#1e0e35a6 45%,transparent 88%) }
+  .footer-brand { grid-column:1/-1 }
+  footer .wrap { grid-template-columns:1fr 1fr }
+}
+@media(max-width:600px) {
+  .browse-bar { font-size:clamp(.76rem,3.55vw,.87rem) }
+  .browse-bar a { gap:5px }
+  .browse-bar > a svg { display:none }
+  .hero { align-items:end; min-height:320px }
+  .hero-copy { padding:100px 18px 44px }
+  .hero::after { background:linear-gradient(0deg,#170d30 1%,#170d30dc 46%,transparent 93%) }
+  .hero-art { object-position:74% center; height:75% }
+  .hero h1 { font-size:clamp(1.85rem,7.6vw,2.65rem); margin:9px 0 }
+  .hero p { font-size:.85rem; max-width:36ch }
+  .hero .action { margin-top:14px; font-size:.85rem }
+  .pager { bottom:7px; right:10px }
+  .showcase, .promotions, .grid, .genres { gap:10px }
+  .promotions a { padding:70px 12px 12px; min-height:170px; align-items:end }
+  .promotions img { width:100%; object-position:center 32% }
+  .promotions a::after, .promotions a:nth-child(even)::after { background:linear-gradient(0deg,#1d0e35 1%,#1d0e35ba 46%,transparent 90%) }
+  .promotions h2 { font-size:1.05rem; max-width:none; margin:4px 0 8px; line-height:1.1 }
+  .promotions .kicker { font-size:.65rem }
+  .promo-price { font-size:.95rem; gap:6px }
+  .shelf { margin:24px 0 30px }
+  .shelf-heading { margin-bottom:10px }
+  .shelf-heading h2 { gap:6px; font-size:clamp(1.05rem,5vw,1.32rem) }
+  .shelf-heading a { font-size:.8rem }
+  .grid, .genres { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .card img { aspect-ratio:1.08 }
+  .card h3 { font-size:.96rem }
+  .card-format { font-size:.72rem }
+  .price strong { font-size:1.19rem }
+  .genres a { min-height:78px }
+  footer .wrap { padding:28px 0; gap:24px }
+}

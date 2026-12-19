@@ -1,71 +1,28 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/barlow-condensed/700-italic.css'
+import '@fontsource-variable/dm-sans'
 import './style.css'
 import './commerce.css'
+import './marketplace.css'
 
 import {Status,useResource,type Game} from './store'
-import {useCart,price} from './cart'
+import {useCart} from './cart'
 import {Product} from './Product'
 import {ShoppingCart} from './ShoppingCart'
 import {Account,Orders,useSession} from './Account'
 
-type Section = { kind: 'featured' | 'deals' | 'arrivals'; title: string; games: Game[] }
-type Facets = { platforms: string[]; regions: string[] }
+import {Home, GameCards, Footer, type Facets} from './Marketplace'
+
 const params = new URLSearchParams(location.search)
 const isStore = location.pathname === '/store'
 const value = (name: string) => params.get(name) || ''
 
 function Search() {
   return <form className="search" action="/store" role="search">
-    <input type="search" name="q" defaultValue={value('q')} aria-label="Search games by title" placeholder="Search games by title" maxLength={150}/>
+    <input type="search" name="q" defaultValue={value('q')} aria-label="Search games by title" placeholder="Search games" maxLength={150}/>
     <button type="submit" aria-label="Search"><span aria-hidden="true" className="lens"/></button>
   </form>
-}
-
-function GameCards({ games }: {games: Game[]}) {
-  return <div className="grid">{games.map(game => {
-    const best = game.offers[0]
-    return <a className="card" key={game.slug} href={'/games/'+game.slug} aria-label={'Compare offers for ' + game.title}>
-      <div className="card-art"><img src={game.artwork} alt="" loading="lazy" width="360" height="360" />
-        {best.stock > 0 && best.originalCents && best.originalCents > best.priceCents &&
-          <span className="discount">−{Math.round(100 * (1 - best.priceCents / best.originalCents))}%</span>}
-      </div>
-      <div className="card-body"><small>{game.genre}</small><h3>{game.title}</h3>
-        <p className="card-format">{best.platform} · {best.region}</p>
-        <div className="price">{best.stock > 0 ? <><span>From</span><strong>{price(best.priceCents)}</strong>
-          {best.originalCents && <del aria-label="Previous price">{price(best.originalCents)}</del>}</> : <strong>Sold out</strong>}
-        </div>
-      </div>
-    </a>
-  })}</div>
-}
-
-function Featured({section}: {section: Section}) {
-  const [index, setIndex] = useState(0)
-  const game = section.games[index]
-  return <section className="hero" aria-label={section.title}>
-    <img className="hero-art" src={game.banner || game.artwork} alt=""/>
-    <div className="hero-copy"><span className="kicker chip">{section.title}</span>
-      <h1>{game.title}</h1><p>{game.description}</p>
-      <a className="action" href={'/games/'+game.slug}>View offers <span>{game.offers[0].stock ? 'from '+price(game.offers[0].priceCents) : 'Sold out'}</span></a>
-    </div>
-    {section.games.length > 1 && <div className="pager" aria-label="Choose featured game">
-      {section.games.map((pick, i) => <button key={pick.slug} aria-label={'Feature ' + pick.title} aria-pressed={i === index} onClick={() => setIndex(i)}><i/></button>)}
-    </div>}
-  </section>
-}
-
-function Home() {
-  const {data, error, retry} = useResource<Section[]>('/api/home')
-  if (!data || error) return <Status error={error} retry={retry} loading="Loading featured games and deals…"/>
-  return <>{data.filter(section => section.games.length > 0).map(section =>
-    section.kind === 'featured' ? <Featured key={section.kind} section={section}/> :
-      <section className="shelf" key={section.kind} aria-labelledby={'title-' + section.kind}>
-        <h2 id={'title-' + section.kind}>{section.title}</h2>
-        <GameCards games={section.games}/>
-      </section>
-  )}</>
 }
 
 function Filters({options}: {options: Facets}) {
@@ -73,6 +30,9 @@ function Filters({options}: {options: Facets}) {
     <input type="hidden" name="q" value={value('q')}/>
     <label>Platform<select name="platform" defaultValue={value('platform')}><option value="">All platforms</option>
       {options.platforms.map(p => <option key={p}>{p}</option>)}</select></label>
+    <label>Genre<select name="genre" defaultValue={value('genre')}><option value="">All genres</option>
+      {options.genres.map(genre => <option key={genre.name}>{genre.name}</option>)}</select></label>
+    {value('collection') && <input type="hidden" name="collection" value={value('collection')}/>}
     <label>Region<select name="region" defaultValue={value('region')}><option value="">All regions</option>
       {options.regions.map(r => <option key={r}>{r}</option>)}</select></label>
     <label>Min price (€)<input type="number" step=".01" min="0" name="min" defaultValue={value('min')} placeholder="0.00"/></label>
@@ -86,6 +46,8 @@ function Filters({options}: {options: Facets}) {
 }
 
 function Catalog() {
+  const collection = value('collection')
+  const heading = collection === 'deals' ? 'Best deals' : collection === 'recommended' ? 'Recommended games' : 'Game catalog'
   const apiParams = new URLSearchParams(params)
   for (const bound of ['min', 'max']) {
     const raw = value(bound)
@@ -94,7 +56,7 @@ function Catalog() {
   const filters = useResource<Facets>('/api/filters')
   const listing = useResource<Game[]>('/api/games?' + apiParams)
   return <section id="catalog" aria-labelledby="catalog-title">
-    <div className="catalog-head"><div className="title-line"><h1 id="catalog-title">{value('q') ? 'Search results' : 'Game catalog'}</h1>
+    <div className="catalog-head"><div className="title-line"><h1 id="catalog-title">{value('q') ? 'Search results' : heading}</h1>
       {listing.data && <span className="count">{listing.data.length} {listing.data.length === 1 ? 'game' : 'games'}</span>}</div></div>
     {value('q') && <p className="query-label">Matching “{value('q')}”</p>}
     {filters.data ? <Filters options={filters.data}/> : <Status error={filters.error} retry={filters.retry}/>}
@@ -141,6 +103,7 @@ function App() {
     </nav></header>
     <main className="wrap" id="main">{cart.storageError && <p role="alert">{cart.storageError}</p>}
       {content()}</main>
+    <Footer/>
   </>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)
