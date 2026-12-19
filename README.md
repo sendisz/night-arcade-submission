@@ -1,6 +1,6 @@
 # Night Arcade
 
-Night Arcade is a game-key marketplace for the Eneba internship assignment. Browse 12 fictional games, compare offers from three sellers, and buy a demo key. The storefront uses original artwork, condensed display type, and lime accents across desktop and mobile.
+Night Arcade is a game-key marketplace for the Eneba internship assignment. Browse 12 fictional games, compare offers from three sellers, and buy a demo key. The storefront uses original artwork, a bright purple palette, and lime accents across desktop and mobile.
 
 [Live demo](https://night-arcade-x0te.onrender.com) · [Full AI conversation](AI-CONVERSATION.md)
 

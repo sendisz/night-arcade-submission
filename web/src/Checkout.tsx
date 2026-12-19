@@ -22,7 +22,7 @@ function readAttempt(key:string):Attempt|null|'damaged' {
 export function Checkout({cart,user,valid,refresh}:{cart:Cart;user:User|null|undefined;valid:boolean;refresh:()=>void}){
   const [payment,setPayment]=useState<Payment>('approve')
   const [busy,setBusy]=useState(false)
-  const [message,setMessage]=useState('')
+  const [feedback,setFeedback]=useState<{title:string;message:string}>()
   const [pending,setPending]=useState<Attempt|null|'damaged'>(() => {
     try{return user?readAttempt(storageKey(user)):null}catch{return null}
   })
@@ -36,7 +36,7 @@ export function Checkout({cart,user,valid,refresh}:{cart:Cart;user:User|null|und
   </div>
   async function purchase(){
     if(busy)return
-    setBusy(true);setMessage('')
+    setBusy(true);setFeedback(undefined)
     try{
       // Keep the original payload until a definitive server response, including across reloads.
       const request=await navigator.locks.request(key,()=>{
@@ -59,7 +59,10 @@ export function Checkout({cart,user,valid,refresh}:{cart:Cart;user:User|null|und
         localStorage.removeItem(key);setPending(null)
         if(e.status===409)refresh()
       }
-      setMessage(e instanceof Error?e.message:'Could not confirm payment. Retry to check the same purchase.')
+      setFeedback({
+        title:e instanceof ApiError && e.status===402?'Payment declined':'Checkout needs attention',
+        message:e instanceof Error?e.message:'Could not confirm payment. Retry to check the same purchase.',
+      })
     }finally{setBusy(false)}
   }
   return <div className="checkout">
@@ -69,7 +72,9 @@ export function Checkout({cart,user,valid,refresh}:{cart:Cart;user:User|null|und
     <p>No money is charged. Each copy comes with a fictional demo key.</p>
     {pending && !busy && <p role="status">Your earlier checkout for {price(pending.items.reduce((sum,i)=>sum+i.expectedPriceCents*i.quantity,0))} still needs confirmation. Retry to retrieve or complete that order.</p>}
     <button className="buy" disabled={busy||(!valid&&!pending)} onClick={purchase}>{busy?'Processing…':pending?'Retry pending checkout':'Place demo order'}</button>
-    {message && <p role="alert">{message} {message.includes('Sign in') && <SignInLink/>}</p>}
+    {feedback && <div className="checkout-error" role="alert">
+      <strong>{feedback.title}</strong><p>{feedback.message} {feedback.message.includes('Sign in') && <SignInLink/>}</p>
+    </div>}
   </div>
 }
 

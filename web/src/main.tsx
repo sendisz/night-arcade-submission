@@ -18,7 +18,7 @@ const value = (name: string) => params.get(name) || ''
 
 function Search() {
   return <form className="search" action="/store" role="search">
-    <input type="search" name="q" defaultValue={value('q')} aria-label="Search games by title" placeholder="Search games" maxLength={150}/>
+    <input type="search" name="q" defaultValue={value('q')} aria-label="Search games by title" placeholder="Search games by title" maxLength={150}/>
     <button type="submit" aria-label="Search"><span aria-hidden="true" className="lens"/></button>
   </form>
 }
@@ -27,8 +27,12 @@ function GameCards({ games }: {games: Game[]}) {
   return <div className="grid">{games.map(game => {
     const best = game.offers[0]
     return <a className="card" key={game.slug} href={'/games/'+game.slug} aria-label={'Compare offers for ' + game.title}>
-      <img src={game.artwork} alt="" loading="lazy" width="360" height="360" />
+      <div className="card-art"><img src={game.artwork} alt="" loading="lazy" width="360" height="360" />
+        {best.stock > 0 && best.originalCents && best.originalCents > best.priceCents &&
+          <span className="discount">−{Math.round(100 * (1 - best.priceCents / best.originalCents))}%</span>}
+      </div>
       <div className="card-body"><small>{game.genre}</small><h3>{game.title}</h3>
+        <p className="card-format">{best.platform} · {best.region}</p>
         <div className="price">{best.stock > 0 ? <><span>From</span><strong>{price(best.priceCents)}</strong>
           {best.originalCents && <del aria-label="Previous price">{price(best.originalCents)}</del>}</> : <strong>Sold out</strong>}
         </div>
@@ -130,7 +134,10 @@ function App() {
       <a className="navlink" href="/store" aria-current={isStore ? 'page' : undefined}>Game store</a>
       <Search/>
       <a className="account-link" aria-current={accountPage?'page':undefined} href="/account">{session.data===null?'Sign in':'Account'}</a>
-      <a className="cart-link" aria-current={cartPage?'page':undefined} href="/cart" aria-label={'Cart, '+count+(count===1 ? ' item' : ' items')}>Cart <b>{count}</b></a>
+      <a className="cart-link" aria-current={cartPage?'page':undefined} href="/cart" aria-label={'Cart, '+count+(count===1 ? ' item' : ' items')}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4h3l2.2 11h11l2.2-8H6"/><circle cx="9" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg>
+        <span>Cart</span><b className={count ? 'badge filled' : 'badge'}>{count}</b>
+      </a>
     </nav></header>
     <main className="wrap" id="main">{cart.storageError && <p role="alert">{cart.storageError}</p>}
       {content()}</main>

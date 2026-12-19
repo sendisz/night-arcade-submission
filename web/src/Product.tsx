@@ -39,7 +39,7 @@ export function Product({slug,cart}: {slug:string;cart:Cart}) {
       <p>Choose the platform and activation region for your account.</p>
       <ul className="comparison">{game.offers.map(offer=><li key={offer.id}>
         <div><strong>{offer.seller}</strong><small>{offer.platform} · {offer.region}</small></div>
-        <span className="stock">{offer.stock>0 ? offer.stock+' available' : 'Sold out'}</span>
+        <span className={'stock'+(offer.stock>0?'':' sold-out')}>{offer.stock>0 ? offer.stock+' available' : 'Sold out'}</span>
         <div className="offer-price">{offer.originalCents && <del>{price(offer.originalCents)}</del>} <b>{price(offer.priceCents)}</b></div>
         <button className="buy" aria-label={'Add offer from '+offer.seller} disabled={busy || offer.stock===0} onClick={()=>add(offer)}>Add to cart</button>
       </li>)}</ul>

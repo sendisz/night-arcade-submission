@@ -39,7 +39,7 @@ export function ShoppingCart({cart,user,sessionError,retrySession}: {cart: Cart;
             {line.issue==='stock' && <p role="status">{line.stock ? 'Only '+line.stock+' keys available.' : 'This offer is sold out.'} {line.stock>0 && <button onClick={() => quantity(line.offerId,line.stock)}>Use {line.stock}</button>}</p>}
             {line.issue==='removed' && <p role="status">The seller has withdrawn this offer.</p>}
             <div className="line-actions">
-              <div className="stepper" aria-label="Quantity">
+              <div className="stepper" role="group" aria-label={'Quantity for '+(line.title || 'unavailable offer')}>
                 <button aria-label={'Decrease quantity for '+line.seller} disabled={line.quantity<=1} onClick={() => quantity(line.offerId,line.quantity-1)}>−</button>
                 <span>{line.quantity}</span>
                 <button aria-label={'Increase quantity for '+line.seller} disabled={line.quantity>=Math.min(99,line.stock)} onClick={() => quantity(line.offerId,line.quantity+1)}>+</button>
@@ -55,7 +55,7 @@ export function ShoppingCart({cart,user,sessionError,retrySession}: {cart: Cart;
         {!result.valid && <p>Review the flagged offers to confirm your total.</p>}
         {sessionError ? <Status error={sessionError} retry={retrySession}/> :
           <Checkout key={user?.id ?? 'guest'} cart={cart} user={user} valid={result.valid} refresh={()=>setAttempt(n=>n+1)}/>}
-        <a href="/store">Continue shopping</a>
+        <a className="continue-shopping" href="/store">Continue shopping</a>
       </aside></div>}
   </section>
 }
